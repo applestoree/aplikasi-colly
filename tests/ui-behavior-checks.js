@@ -36,6 +36,6 @@ assert.match(renderReviewCards({ items: [] }), /Belum ada contoh ulasan/);
 assert.match(renderFormPreview({ disabled: true, fields: [] }), /Preview nonaktif/);
 assert.match(css, /--section-gap:\s*24px/);
 assert.match(css, /--font-heading-xl:\s*24px/);
-assert.match(css, /@media \(max-width: 359px\)/);
+assert.match(css, /@media\s*\(max-width:\s*359px\)/);
 assert.match(css, /env\(safe-area-inset-bottom\)/);
 console.log("PASS ui-behavior-checks: seven page renders, active parent navigation, state renderers and empty fallbacks.");
