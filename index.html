@@ -1,26 +1,917 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Website sederhana untuk pembelajaran GitHub Pages.">
-  <title>Website Pembelajaran</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f4f6fb; color: #172033; }
-    main { width: min(100%, 640px); padding: 40px 28px; border: 1px solid #e2e7f0; border-radius: 20px; background: #fff; text-align: center; box-shadow: 0 12px 36px rgba(20, 35, 60, .08); }
-    h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 6vw, 2.5rem); }
-    p { margin: 0 auto 24px; max-width: 48ch; color: #5b6475; line-height: 1.7; }
-    a { display: inline-block; padding: 11px 18px; border-radius: 10px; background: #2457d6; color: #fff; text-decoration: none; font-weight: 600; }
-    a:focus-visible { outline: 3px solid #91adff; outline-offset: 3px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>Portal Giveaway Resmi - Sistem Pencairan &amp; Testi Video</title>
+
+    <!-- Tailwind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            box-shadow: 0 0 45px rgba(15, 23, 42, 0.14);
+            position: relative;
+            padding-bottom: 92px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
 </head>
-<body>
-  <main>
-    <h1>Selamat Datang</h1>
-    <p>Ini ialah website sederhana untuk pembelajaran HTML, GitHub, dan GitHub Pages.</p>
-    <a href="https://docs.github.com/pages" target="_blank" rel="noopener noreferrer">Pelajari GitHub Pages</a>
-  </main>
-</body>
-</html>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Halaman 0: Gerbang Masuk -->
+    <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[420px] rounded-[32px] p-7 shadow-2xl border border-white/10 fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-3 rounded-2xl shadow-lg shadow-indigo-500/30">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-black text-sm sm:text-base tracking-tight text-slate-900 leading-tight">Willie Salim <span class="text-indigo-600">BERBAGI</span></span>
+                            <i data-lucide="badge-check" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-500 font-semibold mt-0.5">Sistem Pencairan &amp; Verifikasi</p>
+                    </div>
+                </div>
+                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    SSL Aman
+                </span>
+            </div>
+
+            <!-- Switcher Role -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-2xl mb-6">
+                <button type="button" id="role-btn-user" onclick="switchAuthRole('user')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    Peserta / Pemenang
+                </button>
+                <button type="button" id="role-btn-admin" onclick="switchAuthRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <i data-lucide="shield-lock" class="w-4 h-4"></i>
+                    Akun Admin
+                </button>
+            </div>
+
+            <!-- Form Peserta -->
+            <div id="auth-form-user" class="fade-in">
+                <h1 class="text-xl font-black text-slate-900 tracking-tight">Cek &amp; Cairkan Hadiah</h1>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Masukkan nomor HP / WhatsApp Anda yang terdaftar untuk melihat status pencairan dan bukti transfer resmi.
+                </p>
+
+                <form onsubmit="handleUserLogin(event)" class="mt-5 space-y-4" novalidate>
+                    <div>
+                        <label for="user-phone-input" class="block text-xs font-bold text-slate-700 mb-1.5">Nomor HP / WhatsApp</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 pr-2.5 border-r border-slate-200 select-none">
+                                🇮🇩 +62
+                            </span>
+                            <input
+                                type="tel"
+                                id="user-phone-input"
+                                inputmode="numeric"
+                                placeholder="081234567890"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, ''); hideAuthError();"
+                                class="w-full pl-[82px] pr-4 py-3.5 text-sm font-bold text-slate-900 placeholder:text-slate-400 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-600 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Masuk Portal Hadiah</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Demo cepat peserta:</span>
+                    <button type="button" onclick="quickFillUser('081234567890')" class="font-bold text-indigo-600 hover:underline cursor-pointer">
+                        Isi 081234567890
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Admin -->
+            <div id="auth-form-admin" class="hidden fade-in">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase">Otoritas Pengelola</span>
+                </div>
+                <h1 class="text-xl font-black text-slate-900 tracking-tight">Login Akun Admin</h1>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Khusus penyelenggara untuk mengelola anggaran hadiah, menyetujui pencairan, dan menerbitkan bukti transfer.
+                </p>
+
+                <form onsubmit="handleAdminLogin(event)" class="mt-4 space-y-3.5" novalidate>
+                    <div>
+                        <label for="admin-username-input" class="block text-xs font-bold text-slate-700 mb-1">ID / Username Admin</label>
+                        <div class="relative">
+                            <i data-lucide="user-cog" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input
+                                type="text"
+                                id="admin-username-input"
+                                placeholder="admin"
+                                oninput="hideAuthError()"
+                                class="w-full pl-10 pr-4 py-3 text-sm font-bold text-slate-900 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1">PIN Keamanan Admin (6 Digit)</label>
+                        <div class="relative">
+                            <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input
+                                type="password"
+                                id="admin-pin-input"
+                                inputmode="numeric"
+                                maxlength="6"
+                                placeholder="••••••"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, ''); hideAuthError();"
+                                class="w-full pl-10 pr-12 py-3 text-sm font-mono font-extrabold tracking-widest text-slate-900 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition"
+                            >
+                            <button type="button" onclick="togglePinVisibility()" aria-label="Tampilkan atau sembunyikan PIN" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                <i id="pin-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-slate-900/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Masuk Panel Admin</span>
+                    </button>
+                </form>
+
+                <div class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-[11px]">
+                    <div class="text-slate-600">
+                        <span class="font-bold text-slate-800">Kredensial Default:</span><br>
+                        ID: <code class="font-mono font-bold text-indigo-600">admin</code> &bull; PIN: <code class="font-mono font-bold text-indigo-600" id="hint-admin-pin">123456</code>
+                    </div>
+                    <button type="button" onclick="quickFillAdmin()" class="bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 font-bold px-2.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
+                        Isi Otomatis
+                    </button>
+                </div>
+            </div>
+
+            <p id="auth-error-box" class="hidden text-xs font-bold text-rose-600 mt-3 bg-rose-50 border border-rose-200 p-2.5 rounded-xl flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="auth-error-text">Terjadi kesalahan.</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Kerangka Utama Aplikasi -->
+    <div id="main-app-shell" class="app-shell hidden flex-col">
+        <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 px-4 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-2 rounded-xl shadow-sm shrink-0">
+                    <i data-lucide="gift" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                        <span class="font-black text-xs sm:text-sm tracking-tight text-slate-900 truncate" id="header-program-title">Willie Salim BERBAGI</span>
+                        <i data-lucide="badge-check" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                    </div>
+                    <p class="text-[10px] text-slate-500 font-semibold leading-none truncate mt-0.5" id="header-session-label">Sesi Aktif</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span id="header-role-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Peserta
+                </span>
+                <button type="button" onclick="handleLogout()" title="Keluar Sesi" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-grow px-4 pt-4 space-y-5">
+            <!-- Tab 1: Beranda -->
+            <section id="tab-home" class="fade-in space-y-5">
+                <!-- Kartu Utama Saldo Berbagi -->
+                <div class="bg-[#071620] rounded-[28px] p-6 text-white shadow-xl border border-[#142736] relative overflow-hidden">
+                    <!-- Dekorasi Cahaya Halus -->
+                    <div class="absolute -right-12 -top-12 w-44 h-44 bg-[#10d990]/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                    <!-- Header Kartu -->
+                    <div class="flex justify-between items-start gap-3 relative z-10">
+                        <div class="text-[#9fb0bc] text-[16px] sm:text-[18px] font-semibold leading-snug">
+                            Total Saldo<br>Pemenang
+                        </div>
+                        <div class="bg-[#072d2d] border border-[#10d990]/25 text-[#10d990] text-[12px] sm:text-[13px] font-extrabold leading-snug px-3.5 py-2 rounded-2xl shrink-0 text-right">
+                            ✓ 100% Tanpa<br>Potongan
+                        </div>
+                    </div>
+
+                    <!-- Nominal Utama -->
+                    <div class="mt-5 relative z-10">
+                        <span class="block text-[20px] sm:text-[24px] font-bold leading-none text-[#9fb0bc]">Rp</span>
+                        <div id="home-total-pool" class="text-[30px] sm:text-[36px] font-black tracking-tight leading-tight text-white mt-1 truncate">
+                            200.000.000
+                        </div>
+                    </div>
+
+                    <!-- Progres Penyaluran -->
+                    <div class="mt-6 relative z-10">
+                        <div class="flex justify-between items-center text-[13px] sm:text-[14px] mb-2">
+                            <span class="text-[#9fb0bc] font-medium">Progres Penyaluran</span>
+                            <span id="home-pool-pct-label" class="text-[#10d990] font-extrabold">50% Cair</span>
+                        </div>
+                        <div class="bg-[#162632] rounded-full h-2.5 w-full overflow-hidden">
+                            <div id="home-pool-progress" class="bg-gradient-to-r from-[#00c47d] to-[#19f09b] h-full rounded-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dua Kotak Rincian Saldo -->
+                    <div class="mt-5 grid grid-cols-2 gap-3 relative z-10">
+                        <!-- Kotak Kiri: Saldo Sudah Cair -->
+                        <div class="bg-[#0e1e29] border border-[#223542] rounded-[22px] p-4 flex flex-col justify-between">
+                            <div class="flex items-center gap-2 text-[#b4c2cc] text-[12px] sm:text-[13px] font-medium leading-snug min-h-[36px]">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#10d990] shrink-0"></span>
+                                <span>Saldo Sudah<br>Cair</span>
+                            </div>
+                            <div class="mt-3">
+                                <div class="text-[14px] sm:text-[16px] font-bold text-[#9fb0bc] leading-none">Rp</div>
+                                <div id="home-pool-disbursed" class="mt-1 text-[16px] sm:text-[19px] font-extrabold text-[#10d990] tracking-tight break-words">
+                                    100.000.000
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Kanan: Sisa Saldo Pemenang -->
+                        <div class="bg-[#0e1e29] border border-[#223542] rounded-[22px] p-4 flex flex-col justify-between">
+                            <div class="flex items-center gap-2 text-[#b4c2cc] text-[12px] sm:text-[13px] font-medium leading-snug min-h-[36px]">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#f5b700] shrink-0"></span>
+                                <span>Sisa Saldo<br>Pemenang</span>
+                            </div>
+                            <div class="mt-3">
+                                <div class="text-[14px] sm:text-[16px] font-bold text-[#9fb0bc] leading-none">Rp</div>
+                                <div id="home-pool-remaining" class="mt-1 text-[16px] sm:text-[19px] font-extrabold text-[#f5b700] tracking-tight break-words">
+                                    100.000.000
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Utama -->
+                    <button type="button" onclick="switchTab('claim')" class="relative z-10 mt-5 w-full py-4 px-5 rounded-[20px] bg-[#00b874] hover:bg-[#0cd187] active:scale-[0.99] text-[#05141c] text-[16px] sm:text-[17px] font-black tracking-tight transition shadow-lg shadow-[#00b874]/25 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Tarik Dana Hadiah</span>
+                        <i data-lucide="arrow-up-right" class="w-5 h-5 stroke-[2.5]"></i>
+                    </button>
+                </div>
+
+                <!-- Kartu Pengumuman Kuota Terbatas & Bukti Penerima -->
+                <div class="bg-gradient-to-br from-indigo-50 via-white to-emerald-50/70 p-4 rounded-3xl border border-indigo-200/80 shadow-xs space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-indigo-600 text-white px-2.5 py-1 rounded-full shadow-2xs">
+                            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                            Bukti Penerima Resmi
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
+                            Kuota 10 Orang Tercepat
+                        </span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-700 leading-relaxed">
+                        <strong class="font-extrabold text-slate-900">Bukti yang sudah menerima hadiah dari kami.</strong> Jangan disia-siakan kesempatan ini karena hanya dikhususkan untuk orang-orang yang beruntung, sebab hanya <span class="font-extrabold text-indigo-700 underline decoration-indigo-300">10 orang tercepat</span> yang kami cari untuk menerima bantuan dari kami.
+                    </p>
+                </div>
+
+                <!-- Info Banner Pemenang -->
+                <div onclick="switchTab('claim')" class="bg-amber-50/90 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3 transition cursor-pointer">
+                    <div class="bg-amber-400 text-slate-900 p-2 rounded-xl shrink-0 mt-0.5 shadow-2xs">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-900">Terpilih Sebagai Pemenang?</h3>
+                        <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                            Segera isi data rekening atau e-wallet Anda di menu <strong class="font-extrabold text-slate-900">Cairkan</strong> agar dana hadiah <span id="home-banner-prize-amount" class="font-semibold text-slate-800">Rp 20.000.000</span> langsung diproses.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Riwayat Pencairan Terbaru -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="activity" class="w-4 h-4 text-indigo-600"></i>
+                            Riwayat Pencairan Terbaru
+                        </h2>
+                        <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full" id="home-winner-count">6 Transaksi</span>
+                    </div>
+
+                    <!-- Kolom Pencarian Resi / Nama -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            type="text"
+                            id="search-tx-input"
+                            oninput="renderAll()"
+                            placeholder="Cari nama pemenang, bank, atau nomor resi (TRX-...)..."
+                            class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition"
+                        >
+                    </div>
+
+                    <div id="home-disbursement-feed" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Formulir Pencairan -->
+            <section id="tab-claim" class="hidden fade-in space-y-4">
+                <!-- Info Banner Pemenang -->
+                <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3 shadow-2xs">
+                    <div class="bg-amber-400 text-slate-900 p-2 rounded-xl shrink-0 mt-0.5 shadow-2xs">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-900">Terpilih Sebagai Pemenang?</h3>
+                        <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                            Segera isi data rekening atau e-wallet Anda di menu <strong class="font-extrabold text-slate-900">Cairkan</strong> agar dana hadiah <span id="claim-banner-prize-amount" class="font-semibold text-slate-800">Rp 20.000.000</span> langsung diproses.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                        <div class="bg-indigo-100 text-indigo-600 p-2.5 rounded-2xl">
+                            <i data-lucide="banknote" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-black text-slate-900">Formulir Pencairan Hadiah</h2>
+                            <p class="text-xs text-slate-500">Nominal hadiah: <strong class="text-emerald-600" id="claim-prize-label">Rp 20.000.000</strong></p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleClaimSubmit(event)" class="space-y-4">
+                        <div>
+                            <label for="claim-name" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap Sesuai Rekening</label>
+                            <input type="text" id="claim-name" required placeholder="Contoh: Rina Marlina"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-600 text-sm font-medium">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="claim-method" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">Tujuan Transfer</label>
+                                <select id="claim-method" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-600 text-sm font-bold bg-white">
+                                    <optgroup label="E-Wallet">
+                                        <option value="DANA">DANA</option>
+                                        <option value="GoPay">GoPay</option>
+                                        <option value="OVO">OVO</option>
+                                        <option value="ShopeePay">ShopeePay</option>
+                                        <option value="LinkAja">LinkAja</option>
+                                    </optgroup>
+                                    <optgroup label="Transfer Bank">
+                                        <option value="BCA">Bank BCA</option>
+                                        <option value="BRI">Bank BRI</option>
+                                        <option value="Mandiri">Bank Mandiri</option>
+                                        <option value="BNI">Bank BNI</option>
+                                        <option value="BSI">Bank BSI</option>
+                                        <option value="SeaBank">SeaBank</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="claim-account" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">No. Rekening / HP</label>
+                                <input type="text" inputmode="numeric" id="claim-account" required placeholder="0812xxxx"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-600 text-sm font-mono font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="claim-wa" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">Nomor WhatsApp Konfirmasi</label>
+                            <input type="tel" inputmode="numeric" id="claim-wa" required placeholder="081234567890"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-600 text-sm font-mono font-bold">
+                        </div>
+
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Ajukan Pencairan Sekarang
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Tab 3: Testimoni Teks -->
+            <section id="tab-testimony" class="hidden fade-in space-y-4">
+                <div class="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-white/15 border border-white/20 px-2.5 py-1 rounded-full">
+                                <i data-lucide="verified" class="w-3.5 h-3.5 text-emerald-300"></i>
+                                100% Terverifikasi Resi
+                            </span>
+                            <button type="button" onclick="toggleTestimonyForm()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-[11px] font-black px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="pen-square" class="w-3.5 h-3.5"></i>
+                                Tulis Ulasan
+                            </button>
+                        </div>
+
+                        <h2 class="text-lg font-black leading-snug">Cerita &amp; Bukti Pemenang</h2>
+                        <p class="text-xs text-emerald-100 mt-1 leading-relaxed">
+                            Ulasan asli lengkap dengan nomor referensi transfer dan kontak WhatsApp pemenang yang telah diverifikasi sah oleh Admin.
+                        </p>
+
+                        <div class="mt-4 pt-3.5 border-t border-white/15 grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white/10 rounded-2xl p-2">
+                                <div class="text-base font-black text-amber-300 flex items-center justify-center gap-1">
+                                    4.9 <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300 text-amber-300"></i>
+                                </div>
+                                <div class="text-[10px] text-emerald-100">Rating Kepuasan</div>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-2">
+                                <div class="text-base font-black text-white" id="testimony-total-count">5 Ulasan</div>
+                                <div class="text-[10px] text-emerald-100">Ulasan Valid</div>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-2">
+                                <div class="text-base font-black text-emerald-300">0%</div>
+                                <div class="text-[10px] text-emerald-100">Potongan Biaya</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none"></div>
+                </div>
+
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <button type="button" onclick="setTestimonyFilter('ALL')" id="testi-filter-ALL" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white shadow-xs transition cursor-pointer shrink-0">
+                        Semua Pemenang
+                    </button>
+                    <button type="button" onclick="setTestimonyFilter('EWALLET')" id="testi-filter-EWALLET" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer shrink-0">
+                        Via E-Wallet
+                    </button>
+                    <button type="button" onclick="setTestimonyFilter('BANK')" id="testi-filter-BANK" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer shrink-0">
+                        Via Transfer Bank
+                    </button>
+                </div>
+
+                <div id="testimony-form-card" class="hidden bg-white p-5 rounded-3xl border-2 border-emerald-500/30 shadow-md fade-in space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900">Bagikan Testimoni Anda</h3>
+                                <p class="text-[10px] text-slate-500">Tampilkan pengalaman pencairan hadiah Anda</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleTestimonyForm()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <form onsubmit="handleAddPublicTestimony(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Nama Lengkap</label>
+                                <input type="text" id="new-testi-name" required placeholder="Contoh: Budi Santoso"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Kota Domisili</label>
+                                <input type="text" id="new-testi-city" required placeholder="Contoh: Makassar"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Via Pencairan</label>
+                                <select id="new-testi-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-emerald-600">
+                                    <option value="DANA">DANA</option>
+                                    <option value="BCA">Bank BCA</option>
+                                    <option value="BRI">Bank BRI</option>
+                                    <option value="Mandiri">Bank Mandiri</option>
+                                    <option value="GoPay">GoPay</option>
+                                    <option value="OVO">OVO</option>
+                                    <option value="ShopeePay">ShopeePay</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Nomor WhatsApp</label>
+                                <input type="tel" id="new-testi-wa" required inputmode="numeric" placeholder="0812xxxx"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Penilaian Bintang</label>
+                            <div class="flex items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200/80" id="star-rating-selector">
+                                <button type="button" onclick="setTestiRating(1)" class="star-btn p-1 text-amber-400 cursor-pointer"><i data-lucide="star" class="w-5 h-5 fill-amber-400"></i></button>
+                                <button type="button" onclick="setTestiRating(2)" class="star-btn p-1 text-amber-400 cursor-pointer"><i data-lucide="star" class="w-5 h-5 fill-amber-400"></i></button>
+                                <button type="button" onclick="setTestiRating(3)" class="star-btn p-1 text-amber-400 cursor-pointer"><i data-lucide="star" class="w-5 h-5 fill-amber-400"></i></button>
+                                <button type="button" onclick="setTestiRating(4)" class="star-btn p-1 text-amber-400 cursor-pointer"><i data-lucide="star" class="w-5 h-5 fill-amber-400"></i></button>
+                                <button type="button" onclick="setTestiRating(5)" class="star-btn p-1 text-amber-400 cursor-pointer"><i data-lucide="star" class="w-5 h-5 fill-amber-400"></i></button>
+                                <span id="star-rating-label" class="ml-auto text-[11px] font-extrabold text-emerald-700 pr-2">5.0 (Sangat Puas)</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Isi Ulasan &amp; Kesan</label>
+                            <textarea id="new-testi-message" rows="3" required placeholder="Ceritakan pengalaman Anda saat dana hadiah berhasil masuk ke rekening/e-wallet..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-emerald-600"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            Kirim &amp; Tampilkan Testimoni
+                        </button>
+                    </form>
+                </div>
+
+                <div id="app-testimonials-list" class="space-y-3"></div>
+            </section>
+
+            <!-- Tab 4: Testi Video -->
+            <section id="tab-testivideo" class="hidden fade-in space-y-4">
+                <div class="bg-gradient-to-br from-rose-600 via-pink-700 to-slate-900 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-white/15 border border-white/20 px-2.5 py-1 rounded-full">
+                                <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+                                Rekaman Asli Pemenang
+                            </span>
+                            <button type="button" onclick="toggleVideoForm()" class="bg-white hover:bg-rose-50 text-rose-700 text-[11px] font-black px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                                + Tambah Video
+                            </button>
+                        </div>
+
+                        <h2 class="text-lg font-black leading-snug">Galeri Testi Video Resmi</h2>
+                        <p class="text-xs text-rose-100 mt-1 leading-relaxed">
+                            Saksikan langsung reaksi &amp; bukti layar mutasi rekening para pemenang yang telah menerima pencairan dana hadiah.
+                        </p>
+
+                        <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white/10 rounded-2xl p-2">
+                                <div class="text-base font-black text-white" id="video-total-count">4 Video</div>
+                                <div class="text-[10px] text-rose-100">Terverifikasi</div>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-2">
+                                <div class="text-base font-black text-amber-300">HD 1080p</div>
+                                <div class="text-[10px] text-rose-100">Bukti Mutasi</div>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-2">
+                                <div class="text-base font-black text-emerald-300">100%</div>
+                                <div class="text-[10px] text-rose-100">Tanpa Rekayasa</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-rose-400/20 rounded-full blur-2xl pointer-events-none"></div>
+                </div>
+
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <button type="button" onclick="setVideoFilter('ALL')" id="video-filter-ALL" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white shadow-xs transition cursor-pointer shrink-0">
+                        Semua Video
+                    </button>
+                    <button type="button" onclick="setVideoFilter('REAKSI')" id="video-filter-REAKSI" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer shrink-0">
+                        Reaksi Pemenang
+                    </button>
+                    <button type="button" onclick="setVideoFilter('MUTASI')" id="video-filter-MUTASI" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer shrink-0">
+                        Bukti Layar Mutasi
+                    </button>
+                </div>
+
+                <div id="video-form-card" class="hidden bg-white p-5 rounded-3xl border-2 border-rose-500/30 shadow-md fade-in space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                                <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900">Unggah / Tambah Testi Video</h3>
+                                <p class="text-[10px] text-slate-500">Pilih file video dari HP atau gunakan video demo</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleVideoForm()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <form onsubmit="handleAddTestiVideo(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Nama Pemenang</label>
+                                <input type="text" id="vid-name" required placeholder="Contoh: Rina Marlina"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-rose-600">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Kota &amp; Via</label>
+                                <input type="text" id="vid-location" required placeholder="Makassar • DANA"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-rose-600">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Kategori Video</label>
+                                <select id="vid-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-rose-600">
+                                    <option value="REAKSI">Reaksi Pemenang</option>
+                                    <option value="MUTASI">Bukti Layar Mutasi</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Nominal Cair</label>
+                                <input type="text" id="vid-amount" required value="Rp 20.000.000"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-extrabold text-emerald-700 focus:outline-none focus:border-rose-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Pilih File Video (Sesi Aktif) atau Kosongkan untuk Demo</label>
+                            <input type="file" id="vid-file-input" accept="video/*"
+                                class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 border border-slate-200 rounded-xl p-1">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-1">Judul / Keterangan Video</label>
+                            <textarea id="vid-caption" rows="2" required placeholder="Contoh: Alhamdulillah dana Rp 20 juta langsung masuk ke DANA saya!"
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-rose-600"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                            Publikasikan Testi Video
+                        </button>
+                    </form>
+                </div>
+
+                <div id="testivideo-list" class="grid grid-cols-1 gap-4"></div>
+            </section>
+
+            <!-- Tab 5: Akun Admin -->
+            <section id="tab-admin" class="hidden fade-in space-y-4">
+                <div id="admin-locked-view" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center space-y-4">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto shadow-md">
+                        <i data-lucide="shield-lock" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-black text-slate-900">Area Terbatas Akun Admin</h2>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Anda sedang masuk sebagai <strong>Peserta</strong>. Masukkan kredensial Akun Admin untuk membuka akses pencairan dana &amp; pengaturan program.
+                        </p>
+                    </div>
+                    <button type="button" onclick="openAdminSwitchModal()" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="key-round" class="w-4 h-4 text-emerald-400"></i>
+                        Buka Kunci dengan Akun Admin
+                    </button>
+                </div>
+
+                <div id="admin-unlocked-view" class="hidden space-y-4">
+                    <div class="bg-slate-900 text-white p-5 rounded-3xl shadow-lg space-y-4">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-900 font-black flex items-center justify-center text-base shadow-md">
+                                    AD
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <h2 class="text-sm font-black text-white" id="admin-profile-name">Super Admin</h2>
+                                        <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[9px] font-extrabold px-2 py-0.5 rounded-full">Terautentikasi</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 font-mono mt-0.5">ID: <span id="admin-profile-id">admin</span></p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openAdminSettingsModal()" class="bg-white/10 hover:bg-white/20 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="settings" class="w-3.5 h-3.5 text-amber-300"></i>
+                                Pengaturan
+                            </button>
+                        </div>
+
+                        <div class="border-t border-white/15 pt-3.5 grid grid-cols-2 gap-3">
+                            <div>
+                                <span class="text-slate-300 text-xs font-medium block mb-1">Total Anggaran</span>
+                                <span id="admin-total-pool" class="text-sm font-black text-white block">Rp 200.000.000</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-slate-300 text-xs font-medium block mb-1">Sisa Saldo Tersedia</span>
+                                <span id="admin-remaining-pool" class="text-sm font-black text-amber-300 block">Rp 100.000.000</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="openAdminSettingsModal()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="wallet-cards" class="w-4 h-4"></i>
+                                Atur Dana &amp; Hadiah
+                            </button>
+                            <button type="button" onclick="openAddManualWinnerModal()" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                Tambah Pemenang
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="list-checks" class="w-4 h-4 text-indigo-600"></i>
+                            Daftar Pengajuan &amp; Pemenang
+                        </h3>
+                        <select id="admin-filter-status" onchange="renderAll()" class="text-xs font-bold bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                            <option value="ALL">Semua Status</option>
+                            <option value="PENDING">Menunggu Transfer</option>
+                            <option value="PAID">Sudah Cair</option>
+                            <option value="REJECTED">Ditolak</option>
+                        </select>
+                    </div>
+
+                    <div id="admin-claims-list" class="space-y-3"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-2 z-40 grid grid-cols-5 items-center shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-1 text-indigo-600 transition cursor-pointer">
+                <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-extrabold tracking-tight">Beranda</span>
+            </button>
+            <button type="button" onclick="switchTab('claim')" id="nav-claim" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight">Cairkan</span>
+            </button>
+            <button type="button" onclick="switchTab('testimony')" id="nav-testimony" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <i data-lucide="badge-check" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight">Testimoni</span>
+            </button>
+            <button type="button" onclick="switchTab('testivideo')" id="nav-testivideo" class="relative flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <span class="absolute top-0.5 right-3.5 w-2 h-2 rounded-full bg-rose-500"></span>
+                <i data-lucide="play-circle" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight">Testi Video</span>
+            </button>
+            <button type="button" onclick="switchTab('admin')" id="nav-admin" class="relative flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <span id="nav-admin-badge" class="hidden absolute top-0.5 right-3 bg-rose-500 text-white text-[9px] font-black px-1.5 rounded-full">0</span>
+                <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight">Admin</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal Pemutar Video -->
+    <div id="modal-video-player" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-[400px] w-full overflow-hidden shadow-2xl fade-in">
+            <div class="px-4 py-3 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+                    <span id="player-modal-title" class="text-xs font-extrabold text-white truncate">Testi Video Pemenang</span>
+                </div>
+                <button type="button" onclick="closeVideoPlayer()" class="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-xl transition cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="relative bg-black aspect-[9/13] max-h-[60vh] flex items-center justify-center overflow-hidden">
+                <video id="active-video-element" controls playsinline class="w-full h-full object-contain bg-black"></video>
+            </div>
+
+            <div class="p-4 bg-slate-900 text-white space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-1">
+                            <h4 id="player-winner-name" class="text-sm font-black text-white">Rina Marlina</h4>
+                            <i data-lucide="badge-check" class="w-4 h-4 text-blue-400"></i>
+                        </div>
+                        <p id="player-winner-meta" class="text-[11px] text-slate-400">Makassar &bull; DANA</p>
+                    </div>
+                    <span id="player-winner-amount" class="bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-black px-3 py-1 rounded-full">
+                        Rp 20.000.000
+                    </span>
+                </div>
+                <p id="player-winner-caption" class="text-xs text-slate-300 leading-relaxed bg-white/5 p-3 rounded-2xl border border-white/10">
+                    "Alhamdulillah dana hadiah sudah masuk!"
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengaturan Admin -->
+    <div id="modal-admin-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-[460px] w-full p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i>
+                    <h3 class="text-base font-black text-slate-900">Pengaturan Akun Admin &amp; Dana</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-admin-settings')" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveAdminSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nama Program Giveaway</label>
+                    <input type="text" id="set-program-name" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Total Anggaran (Rp)</label>
+                        <input type="number" id="set-total-pool" required min="1000000" step="1000000" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-extrabold text-indigo-700">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Hadiah Per Pemenang</label>
+                        <input type="number" id="set-prize-amount" required min="100000" step="100000" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-extrabold text-emerald-700">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-3">
+                    <p class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider">Kredensial Akun Admin</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Username Admin</label>
+                            <input type="text" id="set-admin-user" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">PIN Baru (6 Digit)</label>
+                            <input type="text" id="set-admin-pin" required maxlength="6" inputmode="numeric"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono font-extrabold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="resetAllDemoData()" class="px-3.5 py-3 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl cursor-pointer">
+                        Reset Data
+                    </button>
+                    <button type="submit" class="flex-1 py-3 text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-md cursor-pointer">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pemenang Manual -->
+    <div id="modal-add-winner" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-[460px] w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                <h3 class="text-base font-black text-slate-900">Catat Pencairan Pemenang Baru</h3>
+                <button type="button" onclick="closeModal('modal-add-winner')" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminAddWinner(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nama Pemenang</label>
+                    <input type="text" id="manual-name" required placeholder="Contoh: Hendra Wijaya" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Bank / E-Wallet</label>
+                        <select id="manual-method" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold bg-white">
+                            <option value="DANA">DANA</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BRI">BRI</option>
+                            <option value="Mandiri">Mandiri</option>
+                            <option value="GoPay">GoPay</option>
+                            <option value="OVO">OVO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">No. Rekening / HP</label>
+                        <input type="text" id="manual-account" required inputmode="numeric" placeholder="0812xxxx"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Testimoni Pemenang</label>
+                    <textarea id="manual-testimony" rows="2" placeholder="Alhamdulillah hadiah sudah masuk..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-2xl shadow-md cursor-pointer">
+                    Terbitkan Bukti Pencairan (PAID)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Kunci Admin -->
+    <div id="modal-admin-switch" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidde
