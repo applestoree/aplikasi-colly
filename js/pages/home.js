@@ -1,0 +1,1 @@
+import{renderScreen}from"./page-renderer.js";export const screenId="screen_01_hero";export const render=(s,p)=>renderScreen(s,screenId,p);

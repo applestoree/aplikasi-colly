@@ -1,0 +1,1 @@
+export const demoDataPolicy=Object.freeze({label:"CONTOH",referencePrefix:"DEMO-",realTransactions:false,personalDataCollection:false,externalSubmission:false});

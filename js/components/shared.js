@@ -1,0 +1,1 @@
+export function escapeHtml(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}export function card(content,cls=""){return '<section class="card '+cls+'">'+content+'</section>'}export function demoLabel(v){return '<span class="demo-label">'+escapeHtml(v||"CONTOH")+'</span>'}

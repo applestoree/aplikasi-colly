@@ -2,29 +2,27 @@
 
 Prototype edukasi antarmuka berdasarkan `wireframe.json` v1.1.0.
 
-- Static site: HTML, CSS, JavaScript ES modules.
-- Deployment: GitHub Pages melalui GitHub Actions.
-- Data: mock data lokal dan fiktif, berlabel DEMO/CONTOH.
-- Routing: hash-based internal routes agar mendukung GitHub Pages tanpa server rewrite.
+## Teknologi
+- HTML, CSS, JavaScript ES Modules.
+- Hash-based routing untuk GitHub Pages.
+- Komponen dan halaman modular.
+- Konfigurasi layar, route, dan konten berasal dari `wireframe.json`.
 
 ## Menjalankan lokal
-
 ```bash
 python -m http.server 8000
 ```
-
 Buka `http://localhost:8000`.
 
-## Validasi requirement
-
-Dengan Node.js:
-
+## Pengujian
+Tidak memerlukan dependency tambahan. Dengan Node.js 18+:
 ```bash
-node tests/requirement-checks.js
+npm test
 ```
+Pengujian memeriksa konsistensi requirement, pemetaan route, kontrak komponen, dan batasan mode demo.
+
+## Source of truth
+`wireframe.json` v1.1.0 adalah source of truth. UI membaca konfigurasi wireframe saat runtime; perubahan requirement harus melalui pembaruan spesifikasi yang disetujui.
 
 ## Batasan
-
-Tidak ada autentikasi, pengumpulan data pribadi/keuangan, pengajuan pencairan, pembayaran, integrasi WhatsApp, atau pengiriman formulir. Tidak ada klaim program hadiah atau transaksi nyata.
-
-`wireframe.json` v1.1.0 adalah source of truth. Perubahan scope harus melalui pembaruan requirement terlebih dahulu.
+Tidak ada autentikasi, pengumpulan data pribadi/keuangan, pengajuan pencairan, pembayaran, integrasi WhatsApp, input pengguna, atau pengiriman formulir. Seluruh transaksi, ulasan, status, dan nilai adalah data simulasi. Placeholder video tidak memutar media.
